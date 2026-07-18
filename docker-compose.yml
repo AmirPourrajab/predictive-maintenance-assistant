@@ -1,0 +1,11 @@
+services:
+  api:
+    build: .
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    volumes:
+      - ./predictive_maintenance.db:/app/predictive_maintenance.db
+      - ./chroma_db:/app/chroma_db
+      - ./logs:/app/logs

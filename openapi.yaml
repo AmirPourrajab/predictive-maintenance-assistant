@@ -1,0 +1,215 @@
+openapi: 3.0.3
+
+info:
+  title: Predictive Maintenance API
+  version: 1.0.0
+  description: >
+    Machine failure prediction, maintenance recommendations,
+    RAG-based AI reports, machine management, and prediction history.
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local development server
+
+tags:
+  - name: System
+  - name: Machines
+  - name: Predictions
+  - name: History
+
+paths:
+  /:
+    get:
+      tags: [System]
+      summary: API overview
+      responses:
+        "200":
+          description: API status and available endpoints
+
+  /health:
+    get:
+      tags: [System]
+      summary: Health check
+      responses:
+        "200":
+          description: Application health information
+
+  /machines:
+    get:
+      tags: [Machines]
+      summary: List all machines
+      responses:
+        "200":
+          description: Machine list
+
+    post:
+      tags: [Machines]
+      summary: Create a machine
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMachineRequest"
+            example:
+              machine_code: MOTOR-001
+              machine_name: Main Production Motor
+              location: Production Line A
+      responses:
+        "201":
+          description: Machine created
+        "400":
+          description: Invalid request
+        "409":
+          description: Machine code already exists
+
+  /predict:
+    post:
+      tags: [Predictions]
+      summary: Predict machine failure risk
+      description: >
+        Predicts machine status, saves the result, generates rule-based
+        maintenance advice, and creates an AI report using RAG and Gemini.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PredictionRequest"
+            example:
+              machine_code: MOTOR-001
+              temperature: 102
+              motor_current: 27
+              voltage: 198
+              vibration: 5.4
+              rpm: 1170
+              oil_pressure: 2.2
+      responses:
+        "200":
+          description: Prediction completed
+        "400":
+          description: Invalid sensor data
+        "404":
+          description: Machine not found
+        "500":
+          description: Internal server error
+
+  /history:
+    get:
+      tags: [History]
+      summary: Get prediction history
+      parameters:
+        - name: machine_code
+          in: query
+          required: false
+          schema:
+            type: string
+          example: MOTOR-001
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Prediction history
+        "400":
+          description: Invalid limit
+        "404":
+          description: Machine not found
+
+  /machines/{machine_code}/history:
+    get:
+      tags: [History]
+      summary: Get history for one machine
+      parameters:
+        - name: machine_code
+          in: path
+          required: true
+          schema:
+            type: string
+          example: MOTOR-001
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Machine prediction history
+        "400":
+          description: Invalid limit
+        "404":
+          description: Machine not found
+
+components:
+  schemas:
+    CreateMachineRequest:
+      type: object
+      required:
+        - machine_code
+        - machine_name
+      properties:
+        machine_code:
+          type: string
+          minLength: 1
+          example: MOTOR-001
+        machine_name:
+          type: string
+          minLength: 1
+          example: Main Production Motor
+        location:
+          type: string
+          nullable: true
+          example: Production Line A
+
+    PredictionRequest:
+      type: object
+      required:
+        - machine_code
+        - temperature
+        - motor_current
+        - voltage
+        - vibration
+        - rpm
+        - oil_pressure
+      properties:
+        machine_code:
+          type: string
+          example: MOTOR-001
+        temperature:
+          type: number
+          minimum: 0
+          maximum: 200
+          example: 102
+        motor_current:
+          type: number
+          minimum: 0
+          maximum: 100
+          example: 27
+        voltage:
+          type: number
+          minimum: 0
+          maximum: 500
+          example: 198
+        vibration:
+          type: number
+          minimum: 0
+          maximum: 20
+          example: 5.4
+        rpm:
+          type: number
+          minimum: 0
+          maximum: 10000
+          example: 1170
+        oil_pressure:
+          type: number
+          minimum: 0
+          maximum: 20
+          example: 2.2
